@@ -13,7 +13,7 @@ const lexend = localFont({
 export const metadata: Metadata = {
   title: "Aura Lex — Inteligência Jurimétrica & Decisões Auditáveis",
   description:
-    "Plataforma jurídica brasileira de inteligência jurimétrica, chat de IA e grafos de decisão auditáveis para processos públicos sem sigilo judicial.",
+    "Plataforma jurídica brasileira de inteligência jurimétrica, chat de IA e decisões auditáveis para processos públicos sem sigilo judicial.",
 };
 
 export default function RootLayout({

@@ -37,7 +37,7 @@ const VALUE_PILLARS = [
     icon: ShieldCheck,
     title: "Auditabilidade \"Zero Caixa Preta\"",
     description:
-      "Nenhum texto solto de chatbot: cada resposta vira um nó na árvore lógica (SIM / NÃO) ligado diretamente às leis, súmulas e precedentes.",
+      "Nenhum texto solto de chatbot: cada resposta apresenta o raciocínio estruturado (SIM / NÃO) ligado diretamente às leis, súmulas e precedentes.",
     accent: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
   },
 ];
@@ -53,9 +53,9 @@ const STEPS = [
   {
     step: "02",
     icon: MessageSquareText,
-    title: "Consulte a IA por Ramificação",
+    title: "Consulte a IA por Fluxos",
     description:
-      "Envie teses ou perguntas em linguagem natural. O sistema ramifica automaticamente caminhos SIM e NÃO no grafo Neo4j.",
+      "Envie teses ou perguntas em linguagem natural. O sistema organiza automaticamente caminhos SIM e NÃO com fundamentação rastreável.",
   },
   {
     step: "03",
@@ -74,7 +74,7 @@ const PLANS = [
     subtitle: "Para advogados autônomos e programas piloto (OAB / ESA / UFS)",
     features: [
       "25 consultas jurimétricas/mês",
-      "Grafo de decisão auditável (SIM / NÃO)",
+      "Fluxo de decisão auditável (SIM / NÃO)",
       "Links para legislação, súmulas e doutrina",
       "Canal contínuo de calibração por nó",
     ],
@@ -181,7 +181,7 @@ export function LandingPage() {
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
                 Inteligência Jurimétrica com{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-300">
-                  Grafos de Decisão Auditáveis
+                  Decisões Auditáveis
                 </span>
               </h1>
 
@@ -190,7 +190,7 @@ export function LandingPage() {
                 <strong className="text-white">
                   advogados autônomos e pequenos/médios escritórios
                 </strong>
-                . Transforme consultas em linguagem natural em árvores lógicas{" "}
+                . Transforme consultas em linguagem natural em análises lógicas{" "}
                 <span className="text-emerald-400 font-semibold">SIM</span> /{" "}
                 <span className="text-rose-400 font-semibold">NÃO</span> com
                 rastreabilidade direta de leis, súmulas e precedentes da Vara.
@@ -366,7 +366,7 @@ export function LandingPage() {
                   Fluxo Guiado
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-white">
-                  Da dúvida jurídica ao grafo auditável em 3 passos
+                  Da dúvida jurídica à análise auditável em 3 passos
                 </h2>
               </div>
               <Link
@@ -502,8 +502,8 @@ export function LandingPage() {
                 <strong className="text-white">
                   processos públicos sem sigilo judicial
                 </strong>{" "}
-                (Art. 189 do CPC). Acesse a plataforma e teste a análise com
-                grafo decisório em tempo real.
+                (Art. 189 do CPC). Acesse a plataforma e teste a análise
+                jurídica auditável em tempo real.
               </p>
             </div>
 
