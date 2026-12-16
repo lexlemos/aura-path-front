@@ -1,11 +1,5 @@
-import { DashboardClient } from "./components/DashboardClient";
+import { redirect } from "next/navigation";
 
-export default function DashboardPage() {
-  return (
-    <div className="flex h-screen bg-[#F0F4F8] overflow-hidden">
-      <main className="flex-1 overflow-auto p-6">
-        <DashboardClient />
-      </main>
-    </div>
-  );
+export default function DashboardRedirectPage() {
+  redirect("/sistema");
 }
