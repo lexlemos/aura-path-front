@@ -121,6 +121,7 @@ interface AuraLexState {
 
   setPlanId: (planId: PlanTierId) => void;
   addExtraCredits: (amount: number) => void;
+  incrementSessionQueries: () => void;
 }
 
 export const useAuraLexStore = create<AuraLexState>((set, get) => ({
@@ -526,6 +527,18 @@ export const useAuraLexStore = create<AuraLexState>((set, get) => ({
         extraCredits: nextCredits,
       });
       return { extraCredits: nextCredits };
+    });
+  },
+
+  incrementSessionQueries: () => {
+    set((state) => {
+      const nextQueries = state.sessionQueries + 1;
+      safeWriteJson(STORAGE_KEYS.quota, {
+        planId: state.planId,
+        sessionQueries: nextQueries,
+        extraCredits: state.extraCredits,
+      });
+      return { sessionQueries: nextQueries };
     });
   },
 }));

@@ -5,10 +5,10 @@ export const dynamic = "force-dynamic";
 const BACKEND_BASE_URL = (
   process.env.BACKEND_API_URL ||
   process.env.NEXT_PUBLIC_BACKEND_API_URL ||
-  "http://localhost:8000"
+  "https://leonardodcomp--auralex-consulta-api.us-east.modal.run"
 ).replace(/\/+$/, "");
 
-const PROXY_TIMEOUT_MS = 50_000;
+const PROXY_TIMEOUT_MS = 70_000;
 
 async function forwardRequest(
   request: NextRequest,
@@ -19,22 +19,26 @@ async function forwardRequest(
   const search = request.nextUrl.search;
   const targetUrl = `${BACKEND_BASE_URL}/${targetPath}${search}`;
 
-  const headers = new Headers();
-  const contentType = request.headers.get("content-type");
-  if (contentType) {
-    headers.set("content-type", contentType);
+  const method = request.method.toUpperCase();
+  const isMutation = method === "POST" || method === "PUT" || method === "PATCH";
+  const apiKey =
+    request.headers.get("x-api-key") || process.env.NEXT_PUBLIC_API_KEY || "";
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
+  if (isMutation) {
+    headers["Content-Type"] = "application/json";
   }
-  const accept = request.headers.get("accept");
-  if (accept) {
-    headers.set("accept", accept);
+  if (apiKey) {
+    headers["x-api-key"] = apiKey;
   }
 
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const body = hasBody ? await request.text() : undefined;
+  const body = isMutation ? await request.text() : undefined;
 
   try {
     const upstreamResponse = await fetch(targetUrl, {
-      method: request.method,
+      method,
       headers,
       body,
       cache: "no-store",
@@ -44,6 +48,15 @@ async function forwardRequest(
     const responseContentType =
       upstreamResponse.headers.get("content-type") || "application/json";
     const responseBody = await upstreamResponse.text();
+
+    if (!upstreamResponse.ok) {
+      console.log("[Aura Lex Proxy Error]", {
+        targetUrl,
+        status: upstreamResponse.status,
+        hasApiKey: Boolean(apiKey),
+        responseBody,
+      });
+    }
 
     return new Response(responseBody, {
       status: upstreamResponse.status,
@@ -59,8 +72,8 @@ async function forwardRequest(
     return Response.json(
       {
         detail: isTimeout
-          ? "O backend demorou além do esperado para responder. Tente novamente em instantes."
-          : "Servidor backend indisponível em localhost:8000. Verifique se a API FastAPI está em execução.",
+          ? "A API demorou além do esperado para responder (cold start). Tente novamente em instantes."
+          : "Não foi possível alcançar a API do Aura Lex no momento. Tente novamente em instantes.",
       },
       { status: isTimeout ? 504 : 503 }
     );

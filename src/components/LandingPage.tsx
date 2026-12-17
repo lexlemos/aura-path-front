@@ -1,401 +1,364 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
   Check,
-  CheckCircle2,
-  ExternalLink,
-  Gavel,
-  GitBranch,
+  Clock,
+  FileCheck2,
   Landmark,
-  MessageSquareText,
+  Menu,
   Scale,
-  ShieldCheck,
-  Sparkles,
-  ThumbsUp,
-  Zap,
+  X,
 } from "lucide-react";
 
-const VALUE_PILLARS = [
+const NAV_LINKS = [
+  { label: "Como Funciona", href: "#como-funciona" },
+  { label: "Diferenciais", href: "#diferenciais" },
+  { label: "Planos", href: "#planos" },
+  { label: "Segurança & LGPD", href: "#seguranca" },
+];
+
+const DIFFERENTIALS = [
   {
-    icon: Zap,
-    title: "Produtividade em Menos de 30s",
+    icon: Clock,
+    title: "Menos tempo garimpando ementas",
     description:
-      "Interface direta estilo chat de IA, sem curva de aprendizado técnica. Reduza drasticamente o tempo garimpando jurisprudência manualmente.",
-    accent: "text-amber-400 bg-amber-500/15 border-amber-500/30",
+      "Pergunte como em uma conversa e receba um panorama local, sem abrir dezenas de abas de tribunais.",
   },
   {
     icon: Landmark,
-    title: "Inteligência Jurimétrica Local",
+    title: "Leitura por Juiz e Vara",
     description:
-      "Foco no padrão decisório de Juízes e Varas (com fallback para a Vara) para sugerir argumentos mais aderentes ao caso concreto.",
-    accent: "text-indigo-400 bg-indigo-500/15 border-indigo-500/30",
+      "Analisa o histórico do magistrado; quando há poucas decisões individuais, amplia automaticamente para o histórico da Vara.",
   },
   {
-    icon: ShieldCheck,
-    title: "Auditabilidade \"Zero Caixa Preta\"",
+    icon: FileCheck2,
+    title: "Cada afirmação tem processo de origem",
     description:
-      "Nenhum texto solto de chatbot: cada resposta apresenta o raciocínio estruturado (SIM / NÃO) ligado diretamente às leis, súmulas e precedentes.",
-    accent: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
+      "Em vez de texto solto, cada resposta traz o número e o link direto para conferência oficial.",
   },
 ];
 
 const STEPS = [
   {
-    step: "01",
-    icon: Scale,
-    title: "Cadastre o Caso Público",
+    number: "01",
+    title: "Escolha a Vara e descreva o caso",
     description:
-      "Informe o título do processo sem sigilo judicial, área do direito e Vara de origem em poucos segundos.",
+      "Selecione o tribunal e conte a situação sem precisar de número de processo ou expor dados do cliente.",
   },
   {
-    step: "02",
-    icon: MessageSquareText,
-    title: "Consulte a IA por Fluxos",
+    number: "02",
+    title: "Veja o padrão local",
     description:
-      "Envie teses ou perguntas em linguagem natural. O sistema organiza automaticamente caminhos SIM e NÃO com fundamentação rastreável.",
+      "A ferramenta cruza decisões públicas e resume a tendência de julgamento e os argumentos mais acolhidos.",
   },
   {
-    step: "03",
-    icon: ThumbsUp,
-    title: "Audite Fontes e Calibre",
+    number: "03",
+    title: "Valide na fonte",
     description:
-      "Inspecione a trilha decisória completa, abra as referências oficiais e envie feedback contínuo para calibrar a precisão jurídica.",
+      "Abra os processos citados direto no tribunal antes de redigir sua peça.",
   },
 ];
 
 const PLANS = [
   {
-    name: "Piloto / Freemium",
+    name: "Gratuito",
     price: "R$ 0",
     period: "/mês",
-    subtitle: "Para advogados autônomos e programas piloto (OAB / ESA / UFS)",
+    subtitle: "Para conhecer a ferramenta e testar casos pontuais.",
     features: [
       "25 consultas jurimétricas/mês",
-      "Fluxo de decisão auditável (SIM / NÃO)",
-      "Links para legislação, súmulas e doutrina",
-      "Canal contínuo de calibração por nó",
+      "Análise por Vara",
+      "Links diretos para processos públicos",
     ],
+    cta: "Começar grátis",
     highlighted: false,
   },
   {
-    name: "Plano Individual",
-    price: "~R$ 99",
+    name: "Individual",
+    price: "R$ 59",
     period: "/mês",
-    subtitle: "Para advogados autônomos atuantes em processos públicos",
-    badge: "Recomendado",
+    badge: "Mais usado",
+    subtitle: "Para advogados autônomos.",
     features: [
       "250 consultas jurimétricas/mês",
-      "Padrão decisório por Juízes e Varas",
-      "Trilha decisória completa e histórico de teses",
-      "Recarga sob demanda quando precisar",
+      "Filtro por Juiz e Vara",
+      "Histórico de consultas",
+      "Recarga extra quando precisar",
     ],
+    cta: "Assinar Individual",
     highlighted: true,
   },
   {
-    name: "Plano Escritório",
-    price: "~R$ 299",
+    name: "Escritório",
+    price: "R$ 179",
     period: "/mês",
-    subtitle: "Para pequenos/médios escritórios e departamentos jurídicos",
+    subtitle: "Para equipes e contencioso.",
     features: [
       "1.000 consultas jurimétricas/mês",
-      "Onboarding consultivo B2B para a equipe",
-      "Calibração dedicada por área e tribunal",
-      "Pacotes extras com tarifa reduzida",
+      "Múltiplos acessos",
+      "Prioridade em novas Varas",
+      "Suporte direto",
     ],
+    cta: "Contratar para escritório",
     highlighted: false,
   },
 ];
 
-export function LandingPage() {
-  return (
-    <div className="min-h-screen bg-[#0b0f17] text-slate-100 flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
-      {/* Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b0f17]/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/20 via-amber-500/10 to-indigo-500/20 border border-amber-500/40 flex items-center justify-center">
-              <Scale className="w-5 h-5 text-amber-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-base tracking-tight text-white">
-                  Aura Lex
-                </span>
-                <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                  LegalTech
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 leading-tight hidden sm:block">
-                Inteligência Jurimétrica &amp; Decisões Auditáveis
-              </p>
-            </div>
-          </div>
+const PREVIEW_FILTERS = ["TJSE", "2ª Vara Cível", "Direito do Consumidor"];
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
-            <a href="#valor" className="hover:text-amber-300 transition-colors">
-              Proposta de Valor
-            </a>
-            <a
-              href="#como-funciona"
-              className="hover:text-amber-300 transition-colors"
-            >
-              Como Funciona
-            </a>
-            <a href="#planos" className="hover:text-amber-300 transition-colors">
-              Planos
-            </a>
-            <a href="#lgpd" className="hover:text-amber-300 transition-colors">
-              LGPD &amp; Escopo
-            </a>
+const PREVIEW_SOURCES = [
+  "Proc. 0012345-67.2025.8.25.0001",
+  "Proc. 0098765-43.2025.8.25.0001",
+];
+
+export function LandingPage() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-[#0D1117] text-[#F4F2EC] font-ui flex flex-col selection:bg-[#D99B26]/25 selection:text-[#F4F2EC]">
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0D1117]/95 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-[#F4F2EC] hover:opacity-90 transition-opacity"
+          >
+            <Scale
+              className="w-4 h-4 text-[#D99B26]"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span className="text-[15px] font-semibold tracking-tight">
+              Aura Lex
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Navegação principal"
+            className="hidden md:flex items-center gap-7 text-xs font-medium text-[#9CA3AF]"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="hover:text-[#F4F2EC] transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
           </nav>
 
-          <Link
-            href="/sistema"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition-all"
-          >
-            <span>Testar Solução</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/sistema"
+              className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border border-white/[0.14] text-xs font-medium text-[#F4F2EC] hover:border-white/30 hover:bg-white/[0.04] transition-colors"
+            >
+              Entrar
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden inline-flex items-center justify-center p-1.5 rounded-md border border-white/[0.1] text-[#9CA3AF] hover:text-[#F4F2EC] transition-colors"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              ) : (
+                <Menu className="w-4 h-4" strokeWidth={1.5} />
+              )}
+            </button>
+          </div>
         </div>
+
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Navegação móvel"
+            className="md:hidden border-t border-white/[0.08] bg-[#0D1117] px-5 py-4 flex flex-col gap-3 text-sm text-[#9CA3AF]"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1 hover:text-[#F4F2EC] transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        )}
       </header>
 
-      {/* Hero Section */}
       <main className="flex-1">
-        <section className="relative overflow-hidden border-b border-slate-800/70">
-          {/* Subtle LegalTech radial glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-gradient-to-r from-amber-500/12 via-indigo-500/12 to-emerald-500/10 blur-3xl"
-          />
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Zero Caixa Preta • Processos Públicos sem Sigilo</span>
+        {/* Seção 1: Hero */}
+        <section className="max-w-6xl mx-auto px-5 sm:px-8 min-h-[80vh] py-12 lg:py-16 flex items-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)] gap-10 lg:gap-12 items-center">
+            {/* Coluna Esquerda */}
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#9CA3AF]">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-[#D99B26] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>JURIMETRIA • PROCESSOS PÚBLICOS</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
-                Inteligência Jurimétrica com{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-300">
-                  Decisões Auditáveis
-                </span>
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-normal tracking-[-0.02em] leading-[1.08] text-[#F4F2EC]">
+                Saiba como a Vara decide{" "}
+                <span className="text-[#D99B26]">antes de protocolar.</span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-                Feita para{" "}
-                <strong className="text-white">
-                  advogados autônomos e pequenos/médios escritórios
-                </strong>
-                . Transforme consultas em linguagem natural em análises lógicas{" "}
-                <span className="text-emerald-400 font-semibold">SIM</span> /{" "}
-                <span className="text-rose-400 font-semibold">NÃO</span> com
-                rastreabilidade direta de leis, súmulas e precedentes da Vara.
+              <p className="text-[15px] sm:text-base text-[#9CA3AF] leading-relaxed max-w-xl">
+                Consulte o padrão decisório de Juízes e Varas em linguagem
+                natural e receba argumentos acompanhados do link direto para as
+                sentenças públicas.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/sistema"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all"
-                >
-                  <span>Testar Solução</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                </Link>
-
-                <a
-                  href="#planos"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-slate-700 bg-slate-900/70 hover:border-slate-500 text-slate-200 font-semibold text-sm transition-colors"
-                >
-                  <span>Ver Planos</span>
-                </a>
-              </div>
-
-              <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  Acesso imediato via navegador
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  Fontes oficiais em cada nó
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  Conformidade LGPD
-                </span>
-              </div>
-            </div>
-
-            {/* Interactive-looking Decision Graph Preview */}
-            <div className="lg:col-span-6">
-              <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <div className="flex items-center gap-2">
-                    <GitBranch className="w-4 h-4 text-indigo-400" />
-                    <span className="text-xs font-bold text-slate-200">
-                      Prévia: Recurso Ordinário Trabalhista
-                    </span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    Auditável em Neo4j
-                  </span>
-                </div>
-
-                {/* Root Node */}
-                <div className="rounded-2xl border border-indigo-500/45 bg-slate-950/90 p-3.5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                      Questão / Tese
-                    </span>
-                    <span className="text-[10px] text-slate-400">
-                      Raiz do Caso
-                    </span>
-                  </div>
-                  <p className="text-xs font-bold text-white">
-                    Admissibilidade Recursal
-                  </p>
-                  <p className="text-[11px] text-slate-400">
-                    Verificação de tempestividade e preparo recursal na origem.
-                  </p>
-                </div>
-
-                {/* SIM / NÃO Branches */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <div className="flex justify-center">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
-                        SIM
-                      </span>
-                    </div>
-                    <div className="rounded-2xl border border-emerald-500/45 bg-slate-950/90 p-3 space-y-1.5">
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300">
-                        <Gavel className="w-3 h-3" />
-                        Desfecho
-                      </span>
-                      <p className="text-xs font-bold text-white">
-                        Preparo Efetuado • Conhecido
-                      </p>
-                      <div className="flex items-center gap-1 text-[10px] text-amber-300">
-                        <BookOpen className="w-3 h-3" />
-                        <span>Art. 895, CLT • Súmula 245, TST</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-center">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/40">
-                        NÃO
-                      </span>
-                    </div>
-                    <div className="rounded-2xl border border-rose-500/45 bg-slate-950/90 p-3 space-y-1.5">
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-500/20 text-rose-300">
-                        <Gavel className="w-3 h-3" />
-                        Desfecho
-                      </span>
-                      <p className="text-xs font-bold text-white">
-                        Recurso Deserto / Improcedente
-                      </p>
-                      <div className="flex items-center gap-1 text-[10px] text-amber-300">
-                        <ExternalLink className="w-3 h-3" />
-                        <span>Fonte oficial rastreável</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Value Proposition */}
-        <section
-          id="valor"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10"
-        >
-          <div className="max-w-2xl space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              Proposta de Valor
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Por que o Aura Lex substitui o &ldquo;achismo&rdquo; de chatbots genéricos
-            </h2>
-            <p className="text-sm text-slate-400">
-              Construído para advogados que precisam de velocidade no dia a dia,
-              mas não abrem mão de fundamentação legal auditável.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {VALUE_PILLARS.map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <div
-                  key={pillar.title}
-                  className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-3 hover:border-slate-700 transition-colors"
-                >
-                  <div
-                    className={`w-10 h-10 rounded-xl border flex items-center justify-center ${pillar.accent}`}
+              <div className="space-y-3 pt-1">
+                <div className="flex flex-wrap items-center gap-5">
+                  <Link
+                    href="/sistema"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-[#D99B26] hover:bg-[#c78c1e] text-[#0D1117] font-semibold text-sm transition-colors"
                   >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold text-white">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {pillar.description}
-                  </p>
+                    <span>Testar consulta grátis</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  </Link>
+
+                  <a
+                    href="#planos"
+                    className="text-sm font-medium text-[#9CA3AF] hover:text-[#F4F2EC] transition-colors underline-offset-4 hover:underline"
+                  >
+                    Ver planos
+                  </a>
                 </div>
-              );
-            })}
+
+                <p className="text-xs text-[#9CA3AF]">
+                  Sem cartão de crédito • Acesso pelo navegador
+                </p>
+              </div>
+
+              <div className="pt-5 border-t border-white/[0.08] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#9CA3AF]">
+                <span>Fontes oficiais em cada resposta</span>
+                <span aria-hidden="true" className="text-white/25">
+                  ·
+                </span>
+                <span>Apenas dados públicos (LGPD)</span>
+              </div>
+            </div>
+
+            {/* Coluna Direita: Prévia Realista da Interface */}
+            <div className="min-w-0">
+              <div className="rounded-lg border border-white/[0.08] bg-[#161C24] overflow-hidden">
+                {/* Cabeçalho fino com pílulas de filtro */}
+                <div className="px-4 py-3 border-b border-white/[0.08] bg-[#12171E] flex flex-wrap items-center gap-y-1.5 gap-x-2">
+                  {PREVIEW_FILTERS.map((filter, index) => (
+                    <div key={filter} className="inline-flex items-center gap-2">
+                      {index > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="text-white/20 text-xs select-none"
+                        >
+                          |
+                        </span>
+                      )}
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-white/[0.08] bg-[#0D1117] text-[11px] font-medium text-[#F4F2EC]/90">
+                        {filter}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Balão de pergunta do advogado */}
+                <div className="p-4 sm:p-5 border-b border-white/[0.08]">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-[#9CA3AF] mb-2">
+                    Consulta
+                  </p>
+                  <div className="rounded-md border border-white/[0.08] bg-[#0D1117] px-3.5 py-2.5 text-[13px] leading-relaxed text-[#F4F2EC]">
+                    &ldquo;Qual a tendência desta vara em negativação indevida
+                    por dívida já paga?&rdquo;
+                  </div>
+                </div>
+
+                {/* Resposta estruturada em 3 faixas limpas */}
+                <div className="divide-y divide-white/[0.08]">
+                  <div className="px-4 sm:px-5 py-3.5 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#D99B26]">
+                      Padrão decisório
+                    </p>
+                    <p className="text-[13px] leading-relaxed text-[#F4F2EC]/95">
+                      Majoritariamente procedente (14 sentenças públicas
+                      analisadas). Dano moral entre R$ 3.000 e R$ 6.000.
+                    </p>
+                  </div>
+
+                  <div className="px-4 sm:px-5 py-3.5 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
+                      Argumento recorrente
+                    </p>
+                    <p className="text-[13px] leading-relaxed text-[#F4F2EC]/95">
+                      Comprovação de quitação prévia e Súmula 359 do STJ.
+                    </p>
+                  </div>
+
+                  <div className="px-4 sm:px-5 py-3.5 space-y-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
+                      Fontes verificáveis
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {PREVIEW_SOURCES.map((source) => (
+                        <Link
+                          key={source}
+                          href="/sistema"
+                          className="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-md border border-white/[0.1] bg-[#0D1117] font-mono text-[11px] text-[#F4F2EC]/90 hover:border-[#D99B26]/70 hover:text-[#D99B26] transition-colors break-all sm:break-normal"
+                        >
+                          <span>{source} ↗</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* How it works */}
+        {/* Seção 2: Diferenciais (sem caixas fechadas) */}
         <section
-          id="como-funciona"
-          className="border-y border-slate-800/70 bg-slate-950/60"
+          id="diferenciais"
+          className="border-t border-white/[0.08] py-20 lg:py-24"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
-                  Fluxo Guiado
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-white">
-                  Da dúvida jurídica à análise auditável em 3 passos
-                </h2>
-              </div>
-              <Link
-                href="/sistema"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-amber-400 hover:text-amber-300"
-              >
-                <span>Abrir plataforma agora</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+            <div className="max-w-2xl space-y-3">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#D99B26]">
+                DIFERENCIAIS
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-[-0.015em] leading-[1.15] text-[#F4F2EC]">
+                Feito para quem não pode arriscar jurisprudência inventada.
+              </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {STEPS.map((item) => {
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12">
+              {DIFFERENTIALS.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
-                    key={item.step}
-                    className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-3"
+                    key={item.title}
+                    className="border-t border-white/[0.08] pt-6 space-y-3.5"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-amber-400 tracking-widest">
-                        PASSO {item.step}
-                      </span>
-                      <Icon className="w-4 h-4 text-slate-400" />
-                    </div>
-                    <h3 className="text-base font-bold text-white">
+                    <Icon
+                      className="w-5 h-5 text-[#D99B26]"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    <h3 className="text-base font-semibold text-[#F4F2EC] leading-snug">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-sm text-[#9CA3AF] leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -405,126 +368,272 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Plans */}
+        {/* Seção 3: Como Funciona (timeline horizontal no desktop, vertical no mobile) */}
         <section
-          id="planos"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10"
+          id="como-funciona"
+          className="border-t border-white/[0.08] py-20 lg:py-24"
         >
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              Modelo de Assinatura por Franquia
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
-              Planos flexíveis para autônomos e escritórios
-            </h2>
-            <p className="text-sm text-slate-400">
-              Comece gratuitamente no ambiente piloto e escale com pacotes extras
-              de recarga sob demanda.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                className={`rounded-2xl border p-6 flex flex-col justify-between ${
-                  plan.highlighted
-                    ? "border-amber-500/60 bg-amber-500/5 ring-1 ring-amber-500/30"
-                    : "border-slate-800 bg-slate-900/60"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-white">
-                      {plan.name}
-                    </h3>
-                    {plan.badge && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        {plan.badge}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold text-white">
-                      {plan.price}
-                    </span>
-                    <span className="text-xs text-slate-400">{plan.period}</span>
-                  </div>
-                  <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-                    {plan.subtitle}
-                  </p>
-
-                  <ul className="mt-5 space-y-2.5">
-                    {plan.features.map((feat) => (
-                      <li
-                        key={feat}
-                        className="flex items-start gap-2 text-xs text-slate-200"
-                      >
-                        <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href="/sistema"
-                  className={`mt-6 w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-colors ${
-                    plan.highlighted
-                      ? "bg-amber-500 hover:bg-amber-400 text-slate-950"
-                      : "bg-slate-800 hover:bg-slate-700 text-white"
-                  }`}
-                >
-                  <span>Testar Solução</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-14">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="max-w-2xl space-y-3">
+                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#D99B26]">
+                  COMO FUNCIONA
+                </p>
+                <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-[-0.015em] leading-[1.15] text-[#F4F2EC]">
+                  Da dúvida inicial à fundamentação em três passos
+                </h2>
               </div>
-            ))}
+
+              <Link
+                href="/sistema"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#D99B26] hover:text-[#e5ad3c] transition-colors shrink-0"
+              >
+                <span>Abrir plataforma →</span>
+              </Link>
+            </div>
+
+            {/* Timeline */}
+            <div className="relative">
+              {/* Linha horizontal conectora no desktop */}
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute top-[22px] left-0 right-0 h-px bg-white/[0.08]"
+              />
+
+              {/* Linha vertical conectora no mobile */}
+              <div
+                aria-hidden="true"
+                className="md:hidden absolute top-2 bottom-2 left-[5px] w-px bg-white/[0.08]"
+              />
+
+              <ol className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12">
+                {STEPS.map((step) => (
+                  <li
+                    key={step.number}
+                    className="relative pl-7 md:pl-0 md:pt-12 space-y-2.5"
+                  >
+                    {/* Marcador na linha */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2 md:top-[17px] h-[11px] w-[11px] rounded-full border border-[#D99B26] bg-[#0D1117]"
+                    />
+
+                    <span className="block font-serif text-3xl sm:text-4xl leading-none text-[#D99B26]">
+                      {step.number}
+                    </span>
+
+                    <h3 className="text-base font-semibold text-[#F4F2EC] leading-snug pt-1">
+                      {step.title}
+                    </h3>
+
+                    <p className="text-sm text-[#9CA3AF] leading-relaxed">
+                      {step.description}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 
-        {/* LGPD & Public Scope CTA */}
+        {/* Seção 4: Planos (única seção com 3 cards estruturados) */}
         <section
-          id="lgpd"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16"
+          id="planos"
+          className="border-t border-white/[0.08] py-20 lg:py-24"
         >
-          <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-indigo-500/10 p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Conformidade LGPD &amp; Escopo Processual Público</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">
-                Pronto para auditar sua primeira tese jurídica sem caixa preta?
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                O Aura Lex atua exclusivamente sobre{" "}
-                <strong className="text-white">
-                  processos públicos sem sigilo judicial
-                </strong>{" "}
-                (Art. 189 do CPC). Acesse a plataforma e teste a análise
-                jurídica auditável em tempo real.
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+            <div className="max-w-xl space-y-3">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#D99B26]">
+                PLANOS
               </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-[-0.015em] leading-[1.15] text-[#F4F2EC]">
+                Escolha como começar
+              </h2>
             </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              {PLANS.map((plan) => (
+                <div
+                  key={plan.name}
+                  className={`rounded-lg bg-[#161C24] p-7 flex flex-col justify-between border ${
+                    plan.highlighted
+                      ? "border-[#D99B26]"
+                      : "border-white/[0.08]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-base font-semibold text-[#F4F2EC]">
+                        {plan.name}
+                      </h3>
+                      {plan.badge && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#D99B26]/40 bg-[#D99B26]/10 text-[11px] font-medium text-[#D99B26]">
+                          {plan.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-4 flex items-baseline gap-1 tabular-nums">
+                      <span className="text-3xl font-semibold tracking-tight text-[#F4F2EC]">
+                        {plan.price}
+                      </span>
+                      <span className="text-sm text-[#9CA3AF]">
+                        {plan.period}
+                      </span>
+                    </div>
+
+                    <p className="mt-2.5 text-sm text-[#9CA3AF] leading-relaxed">
+                      {plan.subtitle}
+                    </p>
+
+                    <ul className="mt-6 pt-6 border-t border-white/[0.08] space-y-3">
+                      {plan.features.map((feature) => (
+                        <li
+                          key={feature}
+                          className="flex items-start gap-2.5 text-sm text-[#F4F2EC]/90"
+                        >
+                          <Check
+                            className="w-4 h-4 text-[#D99B26] shrink-0 mt-0.5"
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                          />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Link
+                    href="/sistema"
+                    className={`mt-8 w-full inline-flex items-center justify-center px-4 py-2.5 rounded-md text-sm font-semibold transition-colors ${
+                      plan.highlighted
+                        ? "bg-[#D99B26] hover:bg-[#c78c1e] text-[#0D1117]"
+                        : "border border-white/[0.14] text-[#F4F2EC] hover:border-white/30 hover:bg-white/[0.04]"
+                    }`}
+                  >
+                    {plan.cta}
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Seção 5: Banner Final */}
+        <section className="border-t border-white/[0.08] py-20">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-[-0.015em] leading-[1.15] text-[#F4F2EC] max-w-xl">
+              Teste uma consulta real no seu próximo caso.
+            </h2>
 
             <Link
               href="/sistema"
-              className="shrink-0 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-[#D99B26] hover:bg-[#c78c1e] text-[#0D1117] font-semibold text-sm transition-colors shrink-0 self-start md:self-auto"
             >
-              <span>Testar Solução</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              Criar conta gratuita
             </Link>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 py-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <span>
-            Aura Lex • Inteligência Jurimétrica &amp; Decisões Auditáveis
-          </span>
-          <span>Processos Públicos • Sem Sigilo Judicial • LGPD</span>
+      {/* Footer Institucional */}
+      <footer
+        id="seguranca"
+        className="border-t border-white/[0.08] py-14"
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-10">
+          {/* Coluna 1 */}
+          <div className="md:col-span-6 space-y-3">
+            <div className="inline-flex items-center gap-2 text-[#F4F2EC]">
+              <Scale
+                className="w-4 h-4 text-[#D99B26]"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <span className="text-[15px] font-semibold tracking-tight">
+                Aura Lex
+              </span>
+            </div>
+            <p className="text-xs text-[#9CA3AF] leading-relaxed max-w-md">
+              Análise exclusiva sobre processos públicos sem sigilo judicial
+              (art. 189 do CPC). Dados via API DataJud/CNJ e portais oficiais
+              dos tribunais.
+            </p>
+          </div>
+
+          {/* Coluna 2: Navegação */}
+          <div className="md:col-span-3 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#F4F2EC]">
+              Navegação
+            </h3>
+            <ul className="space-y-2 text-xs text-[#9CA3AF]">
+              <li>
+                <a
+                  href="#como-funciona"
+                  className="hover:text-[#F4F2EC] transition-colors"
+                >
+                  Como Funciona
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#diferenciais"
+                  className="hover:text-[#F4F2EC] transition-colors"
+                >
+                  Diferenciais
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#planos"
+                  className="hover:text-[#F4F2EC] transition-colors"
+                >
+                  Planos
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Coluna 3: Institucional */}
+          <div className="md:col-span-3 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#F4F2EC]">
+              Institucional
+            </h3>
+            <ul className="space-y-2 text-xs text-[#9CA3AF]">
+              <li>
+                <a
+                  href="#seguranca"
+                  className="hover:text-[#F4F2EC] transition-colors"
+                >
+                  Segurança &amp; LGPD
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#seguranca"
+                  className="hover:text-[#F4F2EC] transition-colors"
+                >
+                  Termos de Uso
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#seguranca"
+                  className="hover:text-[#F4F2EC] transition-colors"
+                >
+                  Política de Privacidade
+                </a>
+              </li>
+              <li>
+                <a
+                  href="mailto:contato@auralex.com.br"
+                  className="hover:text-[#F4F2EC] transition-colors"
+                >
+                  Contato
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </footer>
     </div>
